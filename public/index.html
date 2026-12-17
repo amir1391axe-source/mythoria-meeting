@@ -4,31 +4,134 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#070b16">
   <title>MYTHORIA MEETING</title>
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
-  <div class="background"></div>
-  <header>
-    <div class="logo">MYTHORIA<span> MEETING</span></div>
-    <div class="status">● SYSTEM ONLINE</div>
-  </header>
-  <main>
-    <section class="hero">
-      <div class="tag">MYTHORIA COMMUNICATION SYSTEM</div>
-      <h1>Meet Beyond<br><span>Limits.</span></h1>
-      <p>Connect with your team. Create your own meeting room.</p>
-      <div class="actions">
-        <input id="username" type="text" maxlength="20" placeholder="Your username">
-        <input id="roomCode" type="text" placeholder="Enter meeting code">
-        <button id="joinBtn">JOIN MEETING</button>
+
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <div class="grid-bg"></div>
+
+  <main class="page">
+
+    <header class="navbar">
+      <a class="brand" href="/">
+        <div class="brand-icon">M</div>
+        <div class="brand-text">
+          <strong>MYTHORIA</strong>
+          <span>MEETING</span>
+        </div>
+      </a>
+
+      <div class="live-status">
+        <span class="live-dot"></span>
+        MEETING PLATFORM
       </div>
-      <button class="create-btn" id="createBtn">+ CREATE NEW MEETING</button>
-      <p id="message"></p>
+    </header>
+
+    <section class="hero">
+      <div class="hero-label">
+        <span class="label-line"></span>
+        YOUR SPACE. YOUR CONVERSATION.
+      </div>
+
+      <h1>
+        CONNECT<br>
+        <span>WITHOUT LIMITS.</span>
+      </h1>
+
+      <p class="hero-description">
+        Create a meeting or join your team in seconds.
+        A new way to connect, collaborate and communicate.
+      </p>
     </section>
+
+    <section class="meeting-options">
+
+      <article class="option-card create-card">
+        <div class="card-top">
+          <div class="option-icon create-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M12 5V19M5 12H19"
+                stroke="currentColor" stroke-width="2"
+                stroke-linecap="round"/>
+            </svg>
+          </div>
+          <span class="card-number">01 / CREATE</span>
+        </div>
+
+        <div class="card-content">
+          <h2>Create a meeting</h2>
+          <p>
+            Start a new meeting and invite others
+            to join your private room.
+          </p>
+        </div>
+
+        <button id="createBtn" class="main-button create-button">
+          <span>Create new meeting</span>
+          <span class="button-arrow">↗</span>
+        </button>
+
+        <div class="card-decoration"></div>
+      </article>
+
+      <article class="option-card join-card">
+        <div class="card-top">
+          <div class="option-icon join-icon">
+            <svg viewBox="0 0 24 24" fill="none">
+              <path d="M4 12H19M13 6L19 12L13 18"
+                stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+          <span class="card-number">02 / JOIN</span>
+        </div>
+
+        <div class="card-content">
+          <h2>Join a meeting</h2>
+          <p>
+            Already have a room code?
+            Enter it below to join your meeting.
+          </p>
+        </div>
+
+        <div class="input-group">
+          <label for="roomCode">MEETING ROOM CODE</label>
+          <input
+            id="roomCode"
+            type="text"
+            placeholder="ENTER ROOM CODE"
+            maxlength="50"
+            autocomplete="off"
+          >
+        </div>
+
+        <button id="joinBtn" class="main-button join-button">
+          <span>Join meeting</span>
+          <span class="button-arrow">↗</span>
+        </button>
+
+        <p id="message" class="message"></p>
+
+        <div class="card-decoration"></div>
+      </article>
+
+    </section>
+
+    <footer class="footer">
+      <div class="footer-line"></div>
+      <span>MYTHORIA MEETING</span>
+      <span>CONNECT. CREATE. COMMUNICATE.</span>
+      <span class="footer-version">OFFICIAL PLATFORM</span>
+    </footer>
+
   </main>
-  <footer>MYTHORIA MEETING © 2026</footer>
+
   <script src="/socket.io/socket.io.js"></script>
   <script src="app.js"></script>
+
 </body>
 </html>
