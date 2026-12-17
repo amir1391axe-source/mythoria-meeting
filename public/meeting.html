@@ -6,10 +6,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Meeting | MYTHORIA</title>
   <link rel="stylesheet" href="style.css">
+
   <style>
-    body {
-      min-height: 100vh;
-    }
+    body { min-height: 100vh; }
 
     .meeting {
       max-width: 1100px;
@@ -61,6 +60,7 @@
     .video-name {
       z-index: 1;
       color: #9aa8bf;
+      padding: 10px;
     }
 
     .controls {
@@ -76,14 +76,22 @@
       color: white;
       background: #122541;
       border: 1px solid #168cff66;
+      cursor: pointer;
     }
 
     .controls .leave {
       background: #b82035;
       border: none;
     }
+
+    #connectionStatus {
+      color: #00d9ff;
+      margin-top: 15px;
+      text-align: center;
+    }
   </style>
 </head>
+
 <body>
   <header>
     <div class="logo">MYTHORIA<span> MEETING</span></div>
@@ -93,39 +101,80 @@
   <main class="meeting">
     <div class="meeting-top">
       <h2>Meeting Room</h2>
-      <div class="room-label">ROOM: <span id="roomCode">------</span></div>
+      <div class="room-label">
+        ROOM: <span id="roomCode">------</span>
+      </div>
     </div>
 
     <div class="video-grid">
       <div class="video-box">
         <video id="localVideo" autoplay muted playsinline></video>
-        <div class="video-name">YOU</div>
+        <div class="video-name" id="myName">YOU</div>
       </div>
+
       <div class="video-box">
         <div class="video-name">WAITING FOR PARTICIPANTS...</div>
       </div>
     </div>
 
+    <p id="connectionStatus">Connecting...</p>
+
     <div class="controls">
       <button id="micBtn">MIC: ON</button>
       <button id="cameraBtn">CAMERA: ON</button>
-      <button class="leave" onclick="location.href='/'">LEAVE MEETING</button>
+      <button class="leave" id="leaveBtn">LEAVE MEETING</button>
     </div>
   </main>
 
+  <script src="/socket.io/socket.io.js"></script>
+
   <script>
     const params = new URLSearchParams(location.search);
-    const room = params.get("room") || "UNKNOWN";
-    document.getElementById("roomCode").textContent = room;
+
+    const room = params.get("room") || "";
+    const username = params.get("username") || "";
+
+    const roomCode = document.getElementById("roomCode");
+    const myName = document.getElementById("myName");
+    const status = document.getElementById("connectionStatus");
+    const localVideo = document.getElementById("localVideo");
+
+    roomCode.textContent = room;
+    myName.textContent = username;
+
+    if (!room || !/^[a-zA-Z0-9_-]{1,50}$/.test(room) ||
+        !/^[a-zA-Z0-9_-]{2,20}$/.test(username)) {
+      alert("Invalid username or meeting room.");
+      location.href = "/";
+    }
 
     const socket = io();
-    socket.on("connect", () => {
-      socket.emit("join-room", room);
-    });
 
     let stream;
     let micOn = true;
     let cameraOn = true;
+
+    socket.on("connect", () => {
+      socket.emit("join-room", {
+        roomId: room,
+        username: username
+      });
+
+      status.textContent = "Connected to MYTHORIA MEETING";
+    });
+
+    socket.on("connect_error", () => {
+      status.textContent = "Connection failed. Please refresh.";
+    });
+
+    socket.on("join-error", (error) => {
+      alert(error);
+      location.href = "/";
+    });
+
+    socket.on("disconnect", () => {
+      status.textContent = "Disconnected from server";
+    });
 
     async function startCamera() {
       try {
@@ -133,76 +182,50 @@
           audio: true,
           video: true
         });
-        document.getElementById("localVideo").srcObject = stream;
+
+        localVideo.srcObject = stream;
       } catch (error) {
-        alert("Camera or microphone permission was not granted.");
+        console.error(error);
+        status.textContent = "Camera or microphone permission denied.";
       }
     }
 
     document.getElementById("micBtn").onclick = () => {
       if (!stream) return;
+
       micOn = !micOn;
-      stream.getAudioTracks().forEach(track => track.enabled = micOn);
-      document.getElementById("micBtn").textContent = "MIC: " + (micOn ? "ON" : "OFF");
+
+      stream.getAudioTracks().forEach(track => {
+        track.enabled = micOn;
+      });
+
+      document.getElementById("micBtn").textContent =
+        "MIC: " + (micOn ? "ON" : "OFF");
     };
 
     document.getElementById("cameraBtn").onclick = () => {
       if (!stream) return;
+
       cameraOn = !cameraOn;
-      stream.getVideoTracks().forEach(track => track.enabled = cameraOn);
-      document.getElementById("cameraBtn").textContent = "CAMERA: " + (cameraOn ? "ON" : "OFF");
+
+      stream.getVideoTracks().forEach(track => {
+        track.enabled = cameraOn;
+      });
+
+      document.getElementById("cameraBtn").textContent =
+        "CAMERA: " + (cameraOn ? "ON" : "OFF");
+    };
+
+    document.getElementById("leaveBtn").onclick = () => {
+      if (stream) {
+        stream.getTracks().forEach(track => track.stop());
+      }
+
+      socket.disconnect();
+      location.href = "/";
     };
 
     startCamera();
   </script>
-  <script src="/socket.io/socket.io.js"></script>
-</body>
-</html>
-
-<script src="/socket.io/socket.io.js"></script>
-<script>
-  const params = new URLSearchParams(location.search);
-  const room = params.get("room") || "UNKNOWN";
-  document.getElementById("roomCode").textContent = room;
-
-  const socket = io();
-
-  socket.on("connect", () => {
-    socket.emit("join-room", room);
-  });
-
-  let stream;
-  let micOn = true;
-  let cameraOn = true;
-
-  async function startCamera() {
-    try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        audio: true,
-        video: true
-      });
-
-      document.getElementById("localVideo").srcObject = stream;
-    } catch (error) {
-      alert("Camera or microphone permission was not granted.");
-    }
-  }
-
-  document.getElementById("micBtn").onclick = () => {
-    if (!stream) return;
-    micOn = !micOn;
-    stream.getAudioTracks().forEach(track => track.enabled = micOn);
-    document.getElementById("micBtn").textContent = "MIC: " + (micOn ? "ON" : "OFF");
-  };
-
-  document.getElementById("cameraBtn").onclick = () => {
-    if (!stream) return;
-    cameraOn = !cameraOn;
-    stream.getVideoTracks().forEach(track => track.enabled = cameraOn);
-    document.getElementById("cameraBtn").textContent = "CAMERA: " + (cameraOn ? "ON" : "OFF");
-  };
-
-  startCamera();
-</script>
 </body>
 </html>
