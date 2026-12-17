@@ -9,7 +9,10 @@ const server = http.createServer(app);
 const io = new Server(server);
 
 const PORT = process.env.PORT || 3000;
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD;
+
+// Admin password
+const ADMIN_PASSWORD = "Mythoria_Admin#2026";
+const ADMIN_SECRET = crypto.randomBytes(32).toString("hex");
 
 const sessions = new Set();
 const users = new Map();
@@ -35,6 +38,7 @@ app.get("/admin", (req, res) => {
   res.sendFile(__dirname + "/public/admin.html");
 });
 
+// Admin authentication
 function isAdmin(req, res, next) {
   const token = req.headers.authorization;
 
@@ -45,84 +49,82 @@ function isAdmin(req, res, next) {
   next();
 }
 
-// Admin login
 app.post("/api/admin/login", (req, res) => {
   const { password } = req.body;
 
-  if (!ADMIN_PASSWORD) {
-    return res.status(503).json({
-      error: "ADMIN_PASSWORD is not configured on Render"
+  if (password !== ADMIN_PASSWORD) {
+    return res.status(401).json({
+      error: "Wrong password"
     });
   }
 
-  if (
-    typeof password !== "string" ||
-    password.length > 200 ||
-    password !== ADMIN_PASSWORD
-  ) {
-    return res.status(401).json({ error: "Wrong password" });
-  }
+  const token = crypto
+    .createHmac("sha256", ADMIN_SECRET)
+    .update(crypto.randomBytes(32).toString("hex"))
+    .digest("hex");
 
-  const token = crypto.randomBytes(32).toString("hex");
   sessions.add(token);
 
   res.json({
     success: true,
-    token,
-    owner: "AxeOne"
+    token
   });
 });
 
 // Online users and rooms
 app.get("/api/admin/stats", isAdmin, (req, res) => {
-  const roomList = [];
-
-  for (const [roomId, socketIds] of io.sockets.adapter.rooms) {
-    if (!io.sockets.sockets.has(roomId)) {
-      roomList.push({
-        name: roomId,
-        users: socketIds.size
-      });
-    }
-  }
-
   const onlineUsers = [];
 
   for (const [socketId, user] of users) {
     onlineUsers.push({
       socketId,
       username: user.username,
-      room: user.room || "Not in a room",
+      room: user.room,
       rank: ranks.get(user.username) || "Helper"
     });
   }
 
+  const rooms = [];
+
+  for (const [roomId, socketIds] of io.sockets.adapter.rooms) {
+    if (!io.sockets.sockets.has(roomId)) {
+      rooms.push({
+        name: roomId,
+        users: socketIds.size
+      });
+    }
+  }
+
   res.json({
-    owner: "AxeOne",
     online: onlineUsers.length,
-    users: onlineUsers,
-    rooms: roomList
+    onlineUsers,
+    rooms
   });
 });
 
-// Change user rank
+// Change rank
 app.post("/api/admin/rank", isAdmin, (req, res) => {
   const { username, rank } = req.body;
 
   if (
     typeof username !== "string" ||
-    typeof rank !== "string" ||
     !RANKS.includes(rank)
   ) {
-    return res.status(400).json({ error: "Invalid username or rank" });
+    return res.status(400).json({
+      error: "Invalid username or rank"
+    });
   }
 
-  if (username.toLowerCase() === "axeone" && rank !== "Owner") {
-    return res.status(403).json({ error: "Owner rank is protected" });
+  if (username === "AxeOne" && rank !== "Owner") {
+    return res.status(403).json({
+      error: "Owner cannot be demoted"
+    });
   }
 
   if (rank === "Owner" && username !== "AxeOne") {
-    return res.status(403).json({ error: "Owner rank is reserved" });
+    return res.status(403).json({
+      error: "Owner rank is reserved"
+    });
   }
 
   ranks.set(username, rank);
@@ -130,38 +132,46 @@ app.post("/api/admin/rank", isAdmin, (req, res) => {
   res.json({ success: true });
 });
 
-// Disconnect user
+// Kick user
 app.post("/api/admin/disconnect", isAdmin, (req, res) => {
   const { socketId } = req.body;
   const target = io.sockets.sockets.get(socketId);
 
   if (!target) {
-    return res.status(404).json({ error: "User not found" });
+    return res.status(404).json({
+      error: "User not found"
+    });
+  }
+
+  if (users.get(socketId)?.username === "AxeOne") {
+    return res.status(403).json({
+      error: "Cannot kick Owner"
+    });
   }
 
   target.disconnect(true);
+
   res.json({ success: true });
 });
 
-// Ban user by username
+// Ban user
 app.post("/api/admin/ban", isAdmin, (req, res) => {
   const { username } = req.body;
 
   if (
     typeof username !== "string" ||
-    !username.trim() ||
-    username.toLowerCase() === "axeone"
+    username === "AxeOne"
   ) {
-    return res.status(400).json({ error: "Invalid username" });
+    return res.status(400).json({
+      error: "Invalid username"
+    });
   }
 
-  const name = username.trim().toLowerCase();
-  bannedUsers.add(name);
+  bannedUsers.add(username);
 
   for (const [socketId, user] of users) {
-    if (user.username.toLowerCase() === name) {
-      const target = io.sockets.sockets.get(socketId);
-      if (target) target.disconnect(true);
+    if (user.username === username) {
+      io.sockets.sockets.get(socketId)?.disconnect(true);
     }
   }
 
@@ -172,11 +182,14 @@ app.post("/api/admin/ban", isAdmin, (req, res) => {
 app.post("/api/admin/unban", isAdmin, (req, res) => {
   const { username } = req.body;
 
-  if (typeof username !== "string" || !username.trim()) {
-    return res.status(400).json({ error: "Invalid username" });
+  if (typeof username !== "string") {
+    return res.status(400).json({
+      error: "Invalid username"
+    });
   }
 
-  bannedUsers.delete(username.trim().toLowerCase());
+  bannedUsers.delete(username);
+
   res.json({ success: true });
 });
 
@@ -184,69 +197,46 @@ io.on("connection", (socket) => {
   console.log("User connected:", socket.id);
 
   socket.on("join-room", (data) => {
-    let roomId;
-    let username;
+    const roomId =
+      typeof data === "string" ? data : data?.roomId;
 
-    // Supports old clients and new clients
-    if (typeof data === "string") {
-      roomId = data;
-      username = "Guest-" + socket.id.slice(0, 5);
-    } else if (data && typeof data === "object") {
-      roomId = data.roomId;
-      username = data.username;
-    }
+    const username =
+      typeof data === "string" ? "Guest" : data?.username;
 
     if (
       typeof roomId !== "string" ||
-      !/^[a-zA-Z0-9_-]{1,50}$/.test(roomId)
-    ) return;
-
-    if (
+      !/^[a-zA-Z0-9_-]{1,50}$/.test(roomId) ||
       typeof username !== "string" ||
       !/^[a-zA-Z0-9_-]{2,20}$/.test(username)
-    ) return;
-
-    username = username.trim();
-
-    if (bannedUsers.has(username.toLowerCase())) {
-      socket.emit("join-error", "You are banned from MYTHORIA MEETING.");
+    ) {
+      socket.emit("join-error", "Invalid room or username");
       return;
     }
 
-    // One active identity per socket
-    if (users.has(socket.id)) {
-      const previous = users.get(socket.id);
-      if (previous.room) socket.leave(previous.room);
+    if (bannedUsers.has(username)) {
+      socket.emit("join-error", "You are banned");
+      return;
     }
+
+    if (!ranks.has(username)) {
+      ranks.set(username, username === "AxeOne" ? "Owner" : "Helper");
+    }
+
+    socket.join(roomId);
 
     users.set(socket.id, {
       username,
       room: roomId
     });
 
-    if (!ranks.has(username)) {
-      ranks.set(username, "Helper");
-    }
+    socket.to(roomId).emit("user-joined", username);
 
-    socket.join(roomId);
-
-    socket.to(roomId).emit("user-joined", {
-      socketId: socket.id,
-      username
-    });
-
-    console.log(username + " joined room " + roomId);
+    console.log(username, "joined room:", roomId);
   });
 
   socket.on("disconnect", () => {
-    const user = users.get(socket.id);
-
-    if (user) {
-      console.log("User disconnected:", user.username);
-      users.delete(socket.id);
-    } else {
-      console.log("User disconnected:", socket.id);
-    }
+    users.delete(socket.id);
+    console.log("User disconnected:", socket.id);
   });
 });
 
