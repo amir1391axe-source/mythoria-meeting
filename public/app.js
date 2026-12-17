@@ -1,35 +1,46 @@
 
 const socket = io();
 
+const usernameInput = document.getElementById("username");
 const roomInput = document.getElementById("roomCode");
 const joinBtn = document.getElementById("joinBtn");
 const createBtn = document.getElementById("createBtn");
 const message = document.getElementById("message");
 
-function createRoomCode() {
-  return Math.random().toString(36).substring(2, 8).toUpperCase();
-}
-
 function joinRoom(code) {
+  const username = usernameInput.value.trim();
+
+  if (!username) {
+    message.textContent = "Please enter your username.";
+    return;
+  }
+
   if (!code) {
     message.textContent = "Please enter a meeting code.";
     return;
   }
 
-  window.location.href = "/meeting.html?room=" + encodeURIComponent(code);
+  const params = new URLSearchParams({
+    room: code,
+    username: username
+  });
+
+  window.location.href = "/meeting.html?" + params.toString();
+}
+
+function createRoomCode() {
+  return Math.random().toString(36).substring(2, 8).toUpperCase();
 }
 
 createBtn.addEventListener("click", () => {
-  const code = createRoomCode();
-  joinRoom(code);
+  joinRoom(createRoomCode());
 });
 
 joinBtn.addEventListener("click", () => {
-  const code = roomInput.value.trim();
-  joinRoom(code);
+  joinRoom(roomInput.value.trim());
 });
 
-roomInput.addEventListener("keydown", (event) => {
+roomInput.addEventListener("keydown", event => {
   if (event.key === "Enter") {
     joinRoom(roomInput.value.trim());
   }
