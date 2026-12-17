@@ -1,0 +1,39 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MYTHORIA MEETING</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="background"></div>
+
+  <header>
+    <div class="logo">MYTHORIA<span> MEETING</span></div>
+    <div class="status">● SYSTEM ONLINE</div>
+  </header>
+
+  <main>
+    <section class="hero">
+      <div class="tag">MYTHORIA COMMUNICATION SYSTEM</div>
+      <h1>Meet Beyond<br><span>Limits.</span></h1>
+      <p>Connect with your team. Create your own meeting room.</p>
+
+      <div class="actions">
+        <input id="roomCode" type="text" placeholder="Enter meeting code">
+        <button id="joinBtn">JOIN MEETING</button>
+      </div>
+
+      <button class="create-btn" id="createBtn">+ CREATE NEW MEETING</button>
+      <p id="message"></p>
+    </section>
+  </main>
+
+  <footer>MYTHORIA MEETING © 2026</footer>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
