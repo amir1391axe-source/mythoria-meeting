@@ -557,3 +557,72 @@ button[id*="leave" i]:hover {
     min-width: 48px;
   }
 }
+
+/* Compact circular meeting buttons */
+
+.meeting-controls button,
+.controls button,
+.control-bar button,
+.controls-container button,
+#meetingControls button,
+#controls button {
+  width: 66px !important;
+  height: 66px !important;
+  min-width: 66px !important;
+  border-radius: 50% !important;
+  padding: 5px !important;
+
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: center !important;
+  justify-content: center !important;
+  gap: 3px !important;
+
+  white-space: normal !important;
+  text-align: center !important;
+  line-height: 1.1 !important;
+  font-size: 9px !important;
+  font-weight: 700 !important;
+  overflow: hidden !important;
+}
+
+/* Small icons */
+.meeting-controls button svg,
+.controls button svg,
+.control-bar button svg,
+.controls-container button svg,
+#meetingControls button svg,
+#controls button svg {
+  width: 20px !important;
+  height: 20px !important;
+  flex-shrink: 0;
+}
+
+/* Button labels */
+.meeting-controls button span,
+.controls button span,
+.control-bar button span,
+.controls-container button span,
+#meetingControls button span,
+#controls button span {
+  display: block !important;
+  max-width: 100%;
+  font-size: 8px !important;
+  line-height: 1 !important;
+  overflow-wrap: anywhere;
+}
+
+/* Mobile */
+@media (max-width: 600px) {
+  .meeting-controls button,
+  .controls button,
+  .control-bar button,
+  .controls-container button,
+  #meetingControls button,
+  #controls button {
+    width: 58px !important;
+    height: 58px !important;
+    min-width: 58px !important;
+    font-size: 8px !important;
+  }
+}
