@@ -1,51 +1,50 @@
 
-const socket = io();
-
-const usernameInput = document.getElementById("username");
-const roomInput = document.getElementById("roomCode");
-const joinBtn = document.getElementById("joinBtn");
 const createBtn = document.getElementById("createBtn");
+const joinBtn = document.getElementById("joinBtn");
+const roomInput = document.getElementById("roomCode");
 const message = document.getElementById("message");
-
-function joinRoom(code) {
-  const username = usernameInput.value.trim();
-
-  if (!username) {
-    message.textContent = "Please enter your username.";
-    return;
-  }
-
-  if (!code) {
-    message.textContent = "Please enter a meeting code.";
-    return;
-  }
-
-  const params = new URLSearchParams({
-    room: code,
-    username: username
-  });
-
-  window.location.href = "/meeting.html?" + params.toString();
-}
 
 function createRoomCode() {
   return Math.random().toString(36).substring(2, 8).toUpperCase();
 }
 
+function getUsername() {
+  const saved = localStorage.getItem("mythoria_username");
+
+  if (saved) return saved;
+
+  const username = "Guest" + Math.floor(1000 + Math.random() * 9000);
+  localStorage.setItem("mythoria_username", username);
+
+  return username;
+}
+
+function openMeeting(roomCode) {
+  const username = getUsername();
+
+  window.location.href =
+    `/meeting.html?room=${encodeURIComponent(roomCode)}&username=${encodeURIComponent(username)}`;
+}
+
 createBtn.addEventListener("click", () => {
-  joinRoom(createRoomCode());
+  const roomCode = createRoomCode();
+  openMeeting(roomCode);
 });
 
 joinBtn.addEventListener("click", () => {
-  joinRoom(roomInput.value.trim());
-});
+  const roomCode = roomInput.value.trim().toUpperCase();
 
-roomInput.addEventListener("keydown", event => {
-  if (event.key === "Enter") {
-    joinRoom(roomInput.value.trim());
+  if (!roomCode) {
+    message.textContent = "Please enter a meeting code.";
+    return;
   }
+
+  message.textContent = "";
+  openMeeting(roomCode);
 });
 
-socket.on("connect", () => {
-  console.log("MYTHORIA MEETING connected!");
+roomInput.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    joinBtn.click();
+  }
 });
