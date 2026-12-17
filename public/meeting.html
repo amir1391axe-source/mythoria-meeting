@@ -2,230 +2,541 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Meeting | MYTHORIA</title>
-  <link rel="stylesheet" href="style.css">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MYTHORIA MEETING</title>
+<link rel="stylesheet" href="style.css">
 
-  <style>
-    body { min-height: 100vh; }
+<style>
+.meeting {
+  max-width: 1200px;
+  margin: 35px auto;
+  padding: 18px;
+}
 
-    .meeting {
-      max-width: 1100px;
-      margin: 60px auto;
-      padding: 20px;
-    }
+.meeting-top {
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
 
-    .meeting-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 15px;
-      flex-wrap: wrap;
-      margin-bottom: 30px;
-    }
+.room-label {
+  color:#00d9ff;
+  font-size:13px;
+}
 
-    .room-label {
-      color: #00d9ff;
-      font-size: 13px;
-      letter-spacing: 2px;
-    }
+.video-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:16px;
+}
 
-    .video-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-      gap: 18px;
-    }
+.video-box {
+  min-height:260px;
+  position:relative;
+  overflow:hidden;
+  border-radius:18px;
+  background:#0c1525;
+  border:1px solid #168cff66;
+}
 
-    .video-box {
-      min-height: 260px;
-      background: #0c1525;
-      border: 1px solid #168cff55;
-      border-radius: 14px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-direction: column;
-      overflow: hidden;
-      position: relative;
-    }
+.video-box video {
+  width:100%;
+  height:100%;
+  min-height:260px;
+  object-fit:cover;
+  display:block;
+  background:#080f1c;
+}
 
-    .video-box video {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      position: absolute;
-    }
+.video-name {
+  position:absolute;
+  bottom:12px;
+  left:12px;
+  z-index:2;
+  color:white;
+  background:#071426bb;
+  padding:7px 12px;
+  border-radius:20px;
+  font-size:12px;
+}
 
-    .video-name {
-      z-index: 1;
-      color: #9aa8bf;
-      padding: 10px;
-    }
+#connectionStatus {
+  text-align:center;
+  color:#00d9ff;
+  margin:18px;
+}
 
-    .controls {
-      display: flex;
-      justify-content: center;
-      flex-wrap: wrap;
-      gap: 12px;
-      margin-top: 30px;
-    }
+.controls {
+  display:flex;
+  justify-content:center;
+  flex-wrap:wrap;
+  gap:12px;
+  margin:25px auto;
+}
 
-    .controls button {
-      padding: 15px 20px;
-      color: white;
-      background: #122541;
-      border: 1px solid #168cff66;
-      cursor: pointer;
-    }
+.controls button {
+  cursor:pointer;
+}
 
-    .controls .leave {
-      background: #b82035;
-      border: none;
-    }
+.chat-panel {
+  margin-top:28px;
+  padding:18px;
+  border:1px solid #168cff55;
+  border-radius:18px;
+  background:#0c1525;
+}
 
-    #connectionStatus {
-      color: #00d9ff;
-      margin-top: 15px;
-      text-align: center;
-    }
-  </style>
+.chat-messages {
+  height:220px;
+  overflow-y:auto;
+  padding:10px;
+  background:#080f1c;
+  border-radius:12px;
+  margin-bottom:12px;
+}
+
+.chat-message {
+  padding:8px;
+  border-bottom:1px solid #ffffff12;
+  overflow-wrap:anywhere;
+}
+
+.chat-message strong {
+  color:#00d9ff;
+}
+
+.chat-form {
+  display:flex;
+  gap:8px;
+}
+
+.chat-form input {
+  flex:1;
+  min-width:0;
+  padding:12px;
+  border-radius:10px;
+}
+
+.chat-form button {
+  padding:10px 18px;
+  border-radius:10px;
+  cursor:pointer;
+}
+
+@media(max-width:600px) {
+  .meeting { margin:15px auto; }
+  .video-box { min-height:220px; }
+  .video-box video { min-height:220px; }
+}
+</style>
 </head>
 
 <body>
-  <header>
-    <div class="logo">MYTHORIA<span> MEETING</span></div>
-    <div class="status">● MEETING ROOM</div>
-  </header>
+<header>
+  <div class="logo">MYTHORIA<span> MEETING</span></div>
+  <div class="status">● MEETING ROOM</div>
+</header>
 
-  <main class="meeting">
-    <div class="meeting-top">
-      <h2>Meeting Room</h2>
-      <div class="room-label">
-        ROOM: <span id="roomCode">------</span>
-      </div>
+<main class="meeting">
+
+  <div class="meeting-top">
+    <h2>Meeting Room</h2>
+    <div class="room-label">
+      ROOM: <span id="roomCode">------</span>
     </div>
+  </div>
 
-    <div class="video-grid">
-      <div class="video-box">
-        <video id="localVideo" autoplay muted playsinline></video>
-        <div class="video-name" id="myName">YOU</div>
-      </div>
-
-      <div class="video-box">
-        <div class="video-name">WAITING FOR PARTICIPANTS...</div>
-      </div>
+  <div class="video-grid" id="videoGrid">
+    <div class="video-box" id="localBox">
+      <video id="localVideo" autoplay muted playsinline></video>
+      <div class="video-name" id="myName">YOU</div>
     </div>
+  </div>
 
-    <p id="connectionStatus">Connecting...</p>
+  <p id="connectionStatus">Connecting...</p>
 
-    <div class="controls">
-      <button id="micBtn">MIC: ON</button>
-      <button id="cameraBtn">CAMERA: ON</button>
-      <button class="leave" id="leaveBtn">LEAVE MEETING</button>
-    </div>
-  </main>
+  <div class="controls">
+    <button id="micBtn">MIC: ON</button>
+    <button id="cameraBtn">CAMERA: ON</button>
+    <button class="leave" id="leaveBtn">LEAVE MEETING</button>
+  </div>
 
-  <script src="/socket.io/socket.io.js"></script>
+  <section class="chat-panel">
+    <h3>Meeting Chat</h3>
+    <div class="chat-messages" id="chatMessages"></div>
 
-  <script>
-    const params = new URLSearchParams(location.search);
+    <form class="chat-form" id="chatForm">
+      <input id="chatInput" maxlength="500"
+        placeholder="Write a message..." autocomplete="off">
+      <button type="submit">SEND</button>
+    </form>
+  </section>
 
-    const room = params.get("room") || "";
-    const username = params.get("username") || "";
+</main>
 
-    const roomCode = document.getElementById("roomCode");
-    const myName = document.getElementById("myName");
-    const status = document.getElementById("connectionStatus");
-    const localVideo = document.getElementById("localVideo");
+<script src="/socket.io/socket.io.js"></script>
 
-    roomCode.textContent = room;
-    myName.textContent = username;
+<script>
+const params = new URLSearchParams(location.search);
+const room = params.get("room") || "";
+const username = params.get("username") || "";
 
-    if (!room || !/^[a-zA-Z0-9_-]{1,50}$/.test(room) ||
-        !/^[a-zA-Z0-9_-]{2,20}$/.test(username)) {
-      alert("Invalid username or meeting room.");
-      location.href = "/";
+const roomCode = document.getElementById("roomCode");
+const myName = document.getElementById("myName");
+const statusText = document.getElementById("connectionStatus");
+const localVideo = document.getElementById("localVideo");
+const videoGrid = document.getElementById("videoGrid");
+
+roomCode.textContent = room;
+myName.textContent = username;
+
+if (
+  !room ||
+  !/^[a-zA-Z0-9_-]{1,50}$/.test(room) ||
+  !/^[a-zA-Z0-9_-]{2,20}$/.test(username)
+) {
+  alert("Invalid username or meeting room.");
+  location.href = "/";
+  throw new Error("Invalid meeting details");
+}
+
+const socket = io();
+
+let stream = null;
+let micOn = true;
+let cameraOn = true;
+let joined = false;
+
+const peers = new Map();
+const pendingCandidates = new Map();
+
+const rtcConfig = {
+  iceServers: [
+    { urls: "stun:stun.l.google.com:19302" },
+    { urls: "stun:stun1.l.google.com:19302" }
+  ]
+};
+
+function addVideo(peerId, peerName, mediaStream) {
+  let box = document.getElementById("peer-" + peerId);
+
+  if (!box) {
+    box = document.createElement("div");
+    box.className = "video-box";
+    box.id = "peer-" + peerId;
+
+    const video = document.createElement("video");
+    video.autoplay = true;
+    video.playsInline = true;
+
+    const label = document.createElement("div");
+    label.className = "video-name";
+    label.textContent = peerName || "Participant";
+
+    box.append(video, label);
+    videoGrid.appendChild(box);
+  }
+
+  const video = box.querySelector("video");
+
+  if (video.srcObject !== mediaStream) {
+    video.srcObject = mediaStream;
+  }
+
+  video.play().catch(() => {
+    statusText.textContent =
+      "Tap the page once to enable remote playback.";
+  });
+}
+
+function removePeer(peerId) {
+  const pc = peers.get(peerId);
+
+  if (pc) {
+    pc.close();
+    peers.delete(peerId);
+  }
+
+  pendingCandidates.delete(peerId);
+
+  document.getElementById("peer-" + peerId)?.remove();
+}
+
+function createPeerConnection(peerId, peerName) {
+  if (peers.has(peerId)) {
+    return peers.get(peerId);
+  }
+
+  const pc = new RTCPeerConnection(rtcConfig);
+  peers.set(peerId, pc);
+
+  if (stream) {
+    stream.getTracks().forEach(track => {
+      pc.addTrack(track, stream);
+    });
+  }
+
+  pc.onicecandidate = event => {
+    if (event.candidate) {
+      socket.emit("peer-ice", {
+        to: peerId,
+        candidate: event.candidate
+      });
+    }
+  };
+
+  pc.ontrack = event => {
+    const remoteStream =
+      event.streams[0] ||
+      new MediaStream([event.track]);
+
+    addVideo(peerId, peerName, remoteStream);
+  };
+
+  pc.onconnectionstatechange = () => {
+    if (pc.connectionState === "failed") {
+      statusText.textContent =
+        "Connection failed with " + peerName;
+    }
+  };
+
+  return pc;
+}
+
+async function flushCandidates(peerId, pc) {
+  const candidates = pendingCandidates.get(peerId) || [];
+
+  for (const candidate of candidates) {
+    try {
+      await pc.addIceCandidate(candidate);
+    } catch (error) {
+      console.error("ICE candidate error:", error);
+    }
+  }
+
+  pendingCandidates.delete(peerId);
+}
+
+async function connectToPeer(peerId, peerName) {
+  const pc = createPeerConnection(peerId, peerName);
+
+  try {
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+
+    socket.emit("peer-offer", {
+      to: peerId,
+      offer: pc.localDescription
+    });
+  } catch (error) {
+    console.error("Offer error:", error);
+  }
+}
+
+socket.on("connect", () => {
+  socket.emit("join-room", {
+    roomId: room,
+    username
+  });
+
+  statusText.textContent = "Connected to meeting server";
+});
+
+socket.on("connect_error", () => {
+  statusText.textContent = "Connection failed. Refresh the page.";
+});
+
+socket.on("join-error", error => {
+  alert(error);
+  location.href = "/";
+});
+
+socket.on("room-peers", async existingPeers => {
+  joined = true;
+
+  for (const peer of existingPeers) {
+    await connectToPeer(peer.id, peer.username);
+  }
+});
+
+socket.on("peer-joined", data => {
+  statusText.textContent = data.username + " joined the meeting";
+});
+
+socket.on("peer-offer", async data => {
+  try {
+    const pc = createPeerConnection(data.from, "Participant");
+
+    await pc.setRemoteDescription(data.offer);
+
+    await flushCandidates(data.from, pc);
+
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+
+    socket.emit("peer-answer", {
+      to: data.from,
+      answer: pc.localDescription
+    });
+  } catch (error) {
+    console.error("Answer error:", error);
+  }
+});
+
+socket.on("peer-answer", async data => {
+  const pc = peers.get(data.from);
+  if (!pc) return;
+
+  try {
+    await pc.setRemoteDescription(data.answer);
+    await flushCandidates(data.from, pc);
+  } catch (error) {
+    console.error("Remote answer error:", error);
+  }
+});
+
+socket.on("peer-ice", async data => {
+  const pc = peers.get(data.from);
+
+  if (!pc || !pc.remoteDescription) {
+    if (!pendingCandidates.has(data.from)) {
+      pendingCandidates.set(data.from, []);
     }
 
-    const socket = io();
+    pendingCandidates.get(data.from).push(data.candidate);
+    return;
+  }
 
-    let stream;
-    let micOn = true;
-    let cameraOn = true;
+  try {
+    await pc.addIceCandidate(data.candidate);
+  } catch (error) {
+    console.error("ICE error:", error);
+  }
+});
 
-    socket.on("connect", () => {
-      socket.emit("join-room", {
-        roomId: room,
-        username: username
-      });
+socket.on("peer-left", peerId => {
+  removePeer(peerId);
+});
 
-      status.textContent = "Connected to MYTHORIA MEETING";
-    });
+socket.on("disconnect", () => {
+  statusText.textContent = "Disconnected from server";
+});
 
-    socket.on("connect_error", () => {
-      status.textContent = "Connection failed. Please refresh.";
-    });
-
-    socket.on("join-error", (error) => {
-      alert(error);
-      location.href = "/";
-    });
-
-    socket.on("disconnect", () => {
-      status.textContent = "Disconnected from server";
-    });
-
-    async function startCamera() {
-      try {
-        stream = await navigator.mediaDevices.getUserMedia({
-          audio: true,
-          video: true
-        });
-
-        localVideo.srcObject = stream;
-      } catch (error) {
-        console.error(error);
-        status.textContent = "Camera or microphone permission denied.";
-      }
+async function startCamera() {
+  try {
+    if (!navigator.mediaDevices?.getUserMedia) {
+      throw new Error("Camera requires HTTPS or a supported browser.");
     }
 
-    document.getElementById("micBtn").onclick = () => {
-      if (!stream) return;
+    stream = await navigator.mediaDevices.getUserMedia({
+      audio: true,
+      video: true
+    });
 
-      micOn = !micOn;
+    localVideo.srcObject = stream;
 
-      stream.getAudioTracks().forEach(track => {
-        track.enabled = micOn;
+    // Add local tracks to connections already created
+    for (const pc of peers.values()) {
+      stream.getTracks().forEach(track => {
+        pc.addTrack(track, stream);
       });
+    }
 
-      document.getElementById("micBtn").textContent =
-        "MIC: " + (micOn ? "ON" : "OFF");
-    };
+    statusText.textContent = "Camera and microphone ready";
 
-    document.getElementById("cameraBtn").onclick = () => {
-      if (!stream) return;
+  } catch (error) {
+    console.error(error);
+    statusText.textContent =
+      "Camera/microphone unavailable. Check browser permissions.";
+  }
+}
 
-      cameraOn = !cameraOn;
+document.getElementById("micBtn").onclick = () => {
+  if (!stream) return;
 
-      stream.getVideoTracks().forEach(track => {
-        track.enabled = cameraOn;
-      });
+  micOn = !micOn;
 
-      document.getElementById("cameraBtn").textContent =
-        "CAMERA: " + (cameraOn ? "ON" : "OFF");
-    };
+  stream.getAudioTracks().forEach(track => {
+    track.enabled = micOn;
+  });
 
-    document.getElementById("leaveBtn").onclick = () => {
-      if (stream) {
-        stream.getTracks().forEach(track => track.stop());
-      }
+  document.getElementById("micBtn").textContent =
+    "MIC: " + (micOn ? "ON" : "OFF");
+};
 
-      socket.disconnect();
-      location.href = "/";
-    };
+document.getElementById("cameraBtn").onclick = () => {
+  if (!stream) return;
 
-    startCamera();
-  </script>
+  cameraOn = !cameraOn;
+
+  stream.getVideoTracks().forEach(track => {
+    track.enabled = cameraOn;
+  });
+
+  document.getElementById("cameraBtn").textContent =
+    "CAMERA: " + (cameraOn ? "ON" : "OFF");
+};
+
+// Chat
+const chatMessages = document.getElementById("chatMessages");
+const chatInput = document.getElementById("chatInput");
+
+function showMessage(data) {
+  const item = document.createElement("div");
+  item.className = "chat-message";
+
+  const name = document.createElement("strong");
+  name.textContent = data.username + ": ";
+
+  const message = document.createElement("span");
+  message.textContent = data.message;
+
+  const time = document.createElement("small");
+  time.textContent = " " + new Date(data.time).toLocaleTimeString();
+
+  item.append(name, message, time);
+  chatMessages.appendChild(item);
+  chatMessages.scrollTop = chatMessages.scrollHeight;
+}
+
+socket.on("chat-history", messages => {
+  chatMessages.replaceChildren();
+  messages.forEach(showMessage);
+});
+
+socket.on("chat-message", showMessage);
+
+document.getElementById("chatForm").onsubmit = event => {
+  event.preventDefault();
+
+  const message = chatInput.value.trim();
+  if (!message) return;
+
+  socket.emit("chat-message", { message });
+  chatInput.value = "";
+};
+
+document.getElementById("leaveBtn").onclick = () => {
+  if (stream) {
+    stream.getTracks().forEach(track => track.stop());
+  }
+
+  for (const pc of peers.values()) {
+    pc.close();
+  }
+
+  peers.clear();
+  socket.emit("leave-room");
+  socket.disconnect();
+
+  location.href = "/";
+};
+
+startCamera();
+</script>
 </body>
 </html>
