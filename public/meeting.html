@@ -1,0 +1,160 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meeting | MYTHORIA</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    body {
+      min-height: 100vh;
+    }
+
+    .meeting {
+      max-width: 1100px;
+      margin: 60px auto;
+      padding: 20px;
+    }
+
+    .meeting-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+      margin-bottom: 30px;
+    }
+
+    .room-label {
+      color: #00d9ff;
+      font-size: 13px;
+      letter-spacing: 2px;
+    }
+
+    .video-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 18px;
+    }
+
+    .video-box {
+      min-height: 260px;
+      background: #0c1525;
+      border: 1px solid #168cff55;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .video-box video {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      position: absolute;
+    }
+
+    .video-name {
+      z-index: 1;
+      color: #9aa8bf;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 30px;
+    }
+
+    .controls button {
+      padding: 15px 20px;
+      color: white;
+      background: #122541;
+      border: 1px solid #168cff66;
+    }
+
+    .controls .leave {
+      background: #b82035;
+      border: none;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">MYTHORIA<span> MEETING</span></div>
+    <div class="status">● MEETING ROOM</div>
+  </header>
+
+  <main class="meeting">
+    <div class="meeting-top">
+      <h2>Meeting Room</h2>
+      <div class="room-label">ROOM: <span id="roomCode">------</span></div>
+    </div>
+
+    <div class="video-grid">
+      <div class="video-box">
+        <video id="localVideo" autoplay muted playsinline></video>
+        <div class="video-name">YOU</div>
+      </div>
+      <div class="video-box">
+        <div class="video-name">WAITING FOR PARTICIPANTS...</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <button id="micBtn">MIC: ON</button>
+      <button id="cameraBtn">CAMERA: ON</button>
+      <button class="leave" onclick="location.href='/'">LEAVE MEETING</button>
+    </div>
+  </main>
+
+  <script>
+    const params = new URLSearchParams(location.search);
+    const room = params.get("room") || "UNKNOWN";
+    document.getElementById("roomCode").textContent = room;
+
+    const socket = io();
+    socket.on("connect", () => {
+      socket.emit("join-room", room);
+    });
+
+    let stream;
+    let micOn = true;
+    let cameraOn = true;
+
+    async function startCamera() {
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({
+          audio: true,
+          video: true
+        });
+        document.getElementById("localVideo").srcObject = stream;
+      } catch (error) {
+        alert("Camera or microphone permission was not granted.");
+      }
+    }
+
+    document.getElementById("micBtn").onclick = () => {
+      if (!stream) return;
+      micOn = !micOn;
+      stream.getAudioTracks().forEach(track => track.enabled = micOn);
+      document.getElementById("micBtn").textContent = "MIC: " + (micOn ? "ON" : "OFF");
+    };
+
+    document.getElementById("cameraBtn").onclick = () => {
+      if (!stream) return;
+      cameraOn = !cameraOn;
+      stream.getVideoTracks().forEach(track => track.enabled = cameraOn);
+      document.getElementById("cameraBtn").textContent = "CAMERA: " + (cameraOn ? "ON" : "OFF");
+    };
+
+    startCamera();
+  </script>
+  <script src="/socket.io/socket.io.js"></script>
+</body>
+</html>
