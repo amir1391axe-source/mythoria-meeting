@@ -1,0 +1,210 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MYTHORIA | Admin Panel</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+background:#050812;
+color:white;
+font-family:Arial,sans-serif;
+min-height:100vh;
+}
+header{
+padding:22px 7%;
+border-bottom:1px solid #168cff33;
+display:flex;
+justify-content:space-between;
+align-items:center;
+}
+.logo{font-size:20px;font-weight:bold;letter-spacing:2px}
+.logo span{color:#168cff}
+.status{color:#43e6a3;font-size:12px}
+main{max-width:1000px;margin:50px auto;padding:20px}
+h1{color:#00d9ff}
+.card{
+background:#0c1525;
+border:1px solid #168cff55;
+border-radius:14px;
+padding:25px;
+margin-bottom:20px;
+}
+input{
+width:100%;
+padding:15px;
+background:#050812;
+color:white;
+border:1px solid #168cff66;
+border-radius:8px;
+margin:12px 0;
+}
+button{
+padding:13px 20px;
+background:#0879ff;
+color:white;
+border:0;
+border-radius:8px;
+font-weight:bold;
+cursor:pointer;
+}
+button:hover{filter:brightness(1.2)}
+.hidden{display:none}
+.stats{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+gap:15px;
+}
+.stat{
+background:#101f36;
+padding:22px;
+border-radius:12px;
+}
+.stat strong{
+display:block;
+font-size:32px;
+color:#00d9ff;
+margin-top:10px;
+}
+.room{
+padding:15px;
+background:#101f36;
+border-radius:8px;
+margin-top:10px;
+display:flex;
+justify-content:space-between;
+}
+.error{color:#ff526b}
+</style>
+</head>
+<body>
+
+<header>
+<div class="logo">MYTHORIA<span> ADMIN</span></div>
+<div class="status">● CONTROL PANEL</div>
+</header>
+
+<main>
+
+<section id="login" class="card">
+<h1>ADMIN LOGIN</h1>
+<p>Enter your administrator password.</p>
+<input id="password" type="password" placeholder="Admin password">
+<button id="loginBtn">LOGIN</button>
+<p id="error" class="error"></p>
+</section>
+
+<section id="dashboard" class="hidden">
+<h1>Dashboard</h1>
+<p>Welcome to MYTHORIA MEETING control panel.</p>
+
+<div class="stats">
+<div class="stat">
+ONLINE USERS
+<strong id="online">0</strong>
+</div>
+<div class="stat">
+ACTIVE ROOMS
+<strong id="roomCount">0</strong>
+</div>
+</div>
+
+<div class="card">
+<h2>Active Rooms</h2>
+<div id="rooms">Loading...</div>
+</div>
+
+<button id="refreshBtn">REFRESH DATA</button>
+<button id="logoutBtn" style="background:#b82035">LOGOUT</button>
+</section>
+
+</main>
+
+<script>
+let token = null;
+
+const login = document.getElementById("login");
+const dashboard = document.getElementById("dashboard");
+const error = document.getElementById("error");
+
+document.getElementById("loginBtn").onclick = async () => {
+  error.textContent = "";
+
+  try {
+    const response = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: {"Content-Type":"application/json"},
+      body: JSON.stringify({
+        password: document.getElementById("password").value
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      error.textContent = "Incorrect password!";
+      return;
+    }
+
+    token = data.token;
+    login.classList.add("hidden");
+    dashboard.classList.remove("hidden");
+    loadData();
+  } catch {
+    error.textContent = "Connection error. Try again.";
+  }
+};
+
+async function loadData() {
+  const response = await fetch("/api/admin/stats", {
+    headers: {Authorization: token}
+  });
+
+  if (response.status === 401) {
+    logout();
+    return;
+  }
+
+  const data = await response.json();
+
+  document.getElementById("online").textContent = data.online;
+  document.getElementById("roomCount").textContent = data.rooms.length;
+
+  const rooms = document.getElementById("rooms");
+  rooms.innerHTML = "";
+
+  if (!data.rooms.length) {
+    rooms.textContent = "No active rooms.";
+    return;
+  }
+
+  data.rooms.forEach(room => {
+    const item = document.createElement("div");
+    item.className = "room";
+    item.textContent = room.name + " — " + room.users + " users";
+    rooms.appendChild(item);
+  });
+}
+
+function logout() {
+  token = null;
+  dashboard.classList.add("hidden");
+  login.classList.remove("hidden");
+  document.getElementById("password").value = "";
+}
+
+document.getElementById("refreshBtn").onclick = loadData;
+document.getElementById("logoutBtn").onclick = logout;
+
+document.getElementById("password").addEventListener("keydown", e => {
+  if (e.key === "Enter") {
+    document.getElementById("loginBtn").click();
+  }
+});
+</script>
+
+</body>
+</html>
