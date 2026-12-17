@@ -626,3 +626,99 @@ button[id*="leave" i]:hover {
     font-size: 8px !important;
   }
 }
+
+/* MYTHORIA - FULL DARK THEME */
+
+:root {
+  color-scheme: dark;
+  --bg: #080d18;
+  --surface: #101a2b;
+  --surface2: #15243a;
+  --border: #24466d;
+  --blue: #38aaff;
+  --cyan: #00d9ff;
+  --text: #e4edf8;
+  --muted: #9aacc3;
+}
+
+html,
+body {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+}
+
+* {
+  scrollbar-color: #24466d #080d18;
+}
+
+header,
+footer,
+section,
+main,
+article,
+aside {
+  background-color: transparent;
+}
+
+.option-card,
+.video-box,
+.chat-panel,
+.chat-messages,
+.meeting-container,
+.meeting-panel,
+.card,
+.modal,
+.dropdown,
+.controls {
+  background-color: var(--surface) !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+input,
+textarea,
+select {
+  background: #0b1423 !important;
+  color: var(--text) !important;
+  border: 1px solid var(--border) !important;
+  outline-color: var(--blue);
+}
+
+input::placeholder,
+textarea::placeholder {
+  color: var(--muted) !important;
+}
+
+button {
+  background-color: #142b48;
+  color: var(--text);
+  border-color: var(--border);
+}
+
+button:hover {
+  background-color: #1b4775;
+  border-color: var(--blue);
+}
+
+p,
+span,
+label,
+h1,
+h2,
+h3,
+h4 {
+  color: inherit;
+}
+
+a {
+  color: var(--cyan);
+}
+
+video {
+  background: #080d18 !important;
+}
+
+::selection {
+  background: #168cff;
+  color: #ffffff;
+}
