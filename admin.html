@@ -9,235 +9,204 @@
 
 <style>
 *{box-sizing:border-box}
-
 body{
-  margin:0;
-  background:#050812;
-  color:#dcecff;
-  font-family:Arial,sans-serif;
-  min-height:100vh;
+  margin:0;background:#050812;color:#dcecff;
+  font-family:Arial,sans-serif;min-height:100vh
 }
-
 header{
-  padding:22px 7%;
-  border-bottom:1px solid #168cff33;
-  display:flex;
-  justify-content:space-between;
-  align-items:center;
-  gap:15px;
+  padding:22px 7%;border-bottom:1px solid #168cff33;
+  display:flex;justify-content:space-between;align-items:center;gap:15px
 }
-
-.logo{
-  font-size:20px;
-  font-weight:bold;
-  letter-spacing:2px;
-}
-
+.logo{font-size:20px;font-weight:bold;letter-spacing:2px}
 .logo span{color:#168cff}
 .status{color:#43e6a3;font-size:12px}
-
-main{
-  max-width:1000px;
-  margin:40px auto;
-  padding:20px;
-}
-
+main{max-width:1000px;margin:40px auto;padding:20px}
 h1{color:#00cfff}
 h2{color:#8fcaff}
-
 .card{
-  background:#0c1525;
-  border:1px solid #168cff55;
-  border-radius:14px;
-  padding:25px;
-  margin-bottom:20px;
+  background:#0c1525;border:1px solid #168cff55;
+  border-radius:14px;padding:25px;margin-bottom:20px
 }
-
-input{
-  width:100%;
-  padding:14px;
-  background:#050812;
-  color:#dcecff;
-  border:1px solid #168cff66;
-  border-radius:8px;
-  margin:10px 0 15px;
-  outline:none;
+input,select{
+  width:100%;padding:14px;background:#050812;color:#dcecff;
+  border:1px solid #168cff66;border-radius:8px;
+  margin:10px 0 15px;outline:none
 }
-
-input:focus{border-color:#00cfff}
-
+input:focus,select:focus{border-color:#00cfff}
 button{
-  padding:13px 20px;
-  background:#0879ff;
-  color:#fff;
-  border:0;
-  border-radius:8px;
-  font-weight:bold;
-  cursor:pointer;
-  margin:5px 5px 5px 0;
+  padding:13px 20px;background:#0879ff;color:white;border:0;
+  border-radius:8px;font-weight:bold;cursor:pointer;margin:5px 5px 5px 0
 }
-
 button:hover{filter:brightness(1.2)}
 button:disabled{opacity:.5;cursor:not-allowed}
-
-.hidden{display:none}
-
+.hidden{display:none!important}
 .stats{
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
-  gap:15px;
+  display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));
+  gap:15px
 }
-
-.stat{
-  background:#101f36;
-  padding:22px;
-  border-radius:12px;
-}
-
+.stat{background:#101f36;padding:22px;border-radius:12px}
 .stat strong{
-  display:block;
-  font-size:32px;
-  color:#00d9ff;
-  margin-top:10px;
+  display:block;font-size:32px;color:#00d9ff;margin-top:10px
 }
-
-.room{
-  padding:15px;
-  background:#101f36;
-  border-radius:8px;
-  margin-top:10px;
-  overflow-wrap:anywhere;
+.room,.user-row{
+  padding:15px;background:#101f36;border-radius:8px;
+  margin-top:10px;overflow-wrap:anywhere
 }
-
 .error{color:#ff526b}
 .success{color:#43e6a3}
 .muted{color:#8da5c2;font-size:13px;line-height:1.6}
-#adminMessage,#loginMessage{min-height:20px}
-
+#adminMessage,#loginMessage,#ownerMessage,#rankMessage,
+#setOwnerMessage{min-height:20px}
 .owner-card{
   border-color:#00cfff88;
-  background:linear-gradient(135deg,#10233b,#0c1525);
+  background:linear-gradient(135deg,#10233b,#0c1525)
 }
-
-.owner-name{
-  color:#00d9ff;
-  font-size:23px;
-  font-weight:bold;
-  margin:12px 0;
+.owner-name{color:#00d9ff;font-size:23px;font-weight:bold;margin:12px 0}
+.rank-tag{
+  display:inline-block;padding:5px 9px;border-radius:6px;
+  background:#0879ff33;color:#5bcaff;font-size:12px;margin-left:8px
 }
-
+.user-row{
+  display:flex;justify-content:space-between;gap:12px;align-items:center
+}
+.user-info{min-width:0}
+.user-info small{display:block;color:#8da5c2;margin-top:5px}
 @media(max-width:600px){
   header{padding:18px 5%}
   main{margin:20px auto;padding:14px}
   .card{padding:18px}
   button{width:100%;margin:5px 0}
+  .user-row{display:block}
 }
 </style>
 </head>
 
 <body>
-
 <header>
   <div class="logo">MYTHORIA<span> ADMIN</span></div>
   <div class="status">● CONTROL PANEL</div>
 </header>
 
 <main>
+<section id="login" class="card">
+  <h1>ADMIN LOGIN</h1>
+  <p class="muted">Enter your administrator password.</p>
+  <input id="password" type="password" placeholder="Admin password">
+  <button id="loginBtn">LOGIN</button>
+  <p id="loginMessage" class="error"></p>
+</section>
 
-  <section id="login" class="card">
-    <h1>ADMIN LOGIN</h1>
-    <p class="muted">Enter your administrator password.</p>
+<section id="dashboard" class="hidden">
+  <h1>Dashboard</h1>
+  <p class="muted">Welcome to MYTHORIA MEETING control panel.</p>
 
-    <input id="password" type="password"
-      placeholder="Admin password">
+  <div class="stats">
+    <div class="stat">ONLINE USERS<strong id="online">0</strong></div>
+    <div class="stat">ACTIVE ROOMS<strong id="roomCount">0</strong></div>
+  </div>
 
-    <button id="loginBtn">LOGIN</button>
-    <p id="loginMessage" class="error"></p>
-  </section>
+  <div class="card owner-card">
+    <h2>Owner Account</h2>
+    <div class="owner-name">AxeOne</div>
+    <p class="muted">
+      Owner tools require a separate Owner password.
+      Use the browser where your MYTHORIA account is registered.
+    </p>
 
-  <section id="dashboard" class="hidden">
+    <input id="ownerPassword" type="password" placeholder="Owner password">
+    <button id="ownerLoginBtn">UNLOCK OWNER TOOLS</button>
+    <p id="ownerMessage"></p>
 
-    <h1>Dashboard</h1>
-    <p class="muted">Welcome to MYTHORIA MEETING control panel.</p>
-
-    <div class="stats">
-      <div class="stat">
-        ONLINE USERS
-        <strong id="online">0</strong>
-      </div>
-
-      <div class="stat">
-        ACTIVE ROOMS
-        <strong id="roomCount">0</strong>
-      </div>
-    </div>
-
-    <div class="card owner-card">
-      <h2>Owner Account</h2>
-      <div class="owner-name">AxeOne</div>
-
+    <div id="ownerTools" class="hidden">
+      <hr style="border-color:#168cff33">
+      <h2>Register Owner Account</h2>
       <p class="muted">
-        Register AxeOne as the username of this browser's
-        MYTHORIA account. Open this panel using the same
-        browser where you use the meeting website.
+        Assign AxeOne to the MYTHORIA account in this browser.
       </p>
-
       <button id="setOwnerBtn">SET MY USERNAME TO AXEONE</button>
-      <p id="ownerMessage"></p>
+      <p id="setOwnerMessage"></p>
     </div>
+  </div>
 
-    <div class="card">
-      <h2>Manage Usernames</h2>
+  <div class="card">
+    <h2>Manage Usernames</h2>
+    <p class="muted">
+      Change a user's username using their browser ID.
+      This bypasses the normal 50-day cooldown.
+    </p>
+    <label for="targetUserId">USER ID</label>
+    <input id="targetUserId" placeholder="Enter user ID">
+    <label for="newUsername">NEW USERNAME</label>
+    <input id="newUsername" maxlength="20" placeholder="Enter new username">
+    <button id="changeUsernameBtn">CHANGE USERNAME</button>
+    <p id="adminMessage"></p>
+  </div>
 
-      <p class="muted">
-        Enter a user's browser ID and assign a new username.
-        This action bypasses the normal 50-day cooldown.
-        AxeOne is reserved for the Owner button above.
-      </p>
+  <div class="card">
+    <h2>Manage Ranks</h2>
+    <p class="muted">
+      Only the Owner can assign or change staff ranks.
+      The user must have a profile or be online.
+    </p>
 
-      <label for="targetUserId">USER ID</label>
-      <input id="targetUserId" placeholder="Enter user ID">
+    <label for="rankUsername">USERNAME</label>
+    <input id="rankUsername" maxlength="20" placeholder="Enter exact username">
 
-      <label for="newUsername">NEW USERNAME</label>
-      <input id="newUsername" maxlength="20"
-        placeholder="Enter new username">
+    <label for="rankSelect">SELECT RANK</label>
+    <select id="rankSelect">
+      <option>Director</option>
+      <option>Admin</option>
+      <option>Sr Moderator</option>
+      <option>Moderator</option>
+      <option>Gr Moderator</option>
+      <option>Helper</option>
+    </select>
 
-      <button id="changeUsernameBtn">CHANGE USERNAME</button>
-      <p id="adminMessage"></p>
-    </div>
+    <button id="assignRankBtn" disabled>ASSIGN RANK</button>
+    <p id="rankMessage" class="muted">
+      Unlock Owner tools to manage ranks.
+    </p>
+  </div>
 
-    <div class="card">
-      <h2>Active Rooms</h2>
-      <div id="rooms">Loading...</div>
-    </div>
+  <div class="card">
+    <h2>Online Users</h2>
+    <div id="onlineUsers">Loading...</div>
+  </div>
 
-    <button id="refreshBtn">REFRESH DATA</button>
-    <button id="logoutBtn" style="background:#a52a43">LOGOUT</button>
+  <div class="card">
+    <h2>Active Rooms</h2>
+    <div id="rooms">Loading...</div>
+  </div>
 
-  </section>
-
+  <button id="refreshBtn">REFRESH DATA</button>
+  <button id="logoutBtn" style="background:#a52a43">LOGOUT</button>
+</section>
 </main>
 
 <script>
 let token = null;
+let ownerToken = null;
 
 const loginSection = document.getElementById("login");
 const dashboard = document.getElementById("dashboard");
 
-function showMessage(id, text, success = false) {
+function showMessage(id, message, success = false) {
   const element = document.getElementById(id);
-  element.textContent = text;
+  element.textContent = message;
   element.className = success ? "success" : "error";
 }
 
-async function adminRequest(url, body) {
+async function request(url, method = "GET", body = null, owner = false) {
+  const headers = {};
+
+  if (token) headers.Authorization = token;
+  if (owner && ownerToken) headers["x-owner-token"] = ownerToken;
+  if (body) headers["Content-Type"] = "application/json";
+
   const response = await fetch(url, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      "Authorization": token
-    },
-    body: JSON.stringify(body)
+    method,
+    headers,
+    body: body ? JSON.stringify(body) : undefined
   });
 
   const data = await response.json();
@@ -249,84 +218,136 @@ async function adminRequest(url, body) {
   return data;
 }
 
+// ADMIN LOGIN
 document.getElementById("loginBtn").onclick = async () => {
   showMessage("loginMessage", "");
 
   try {
-    const response = await fetch("/api/admin/login", {
-      method: "POST",
-      headers: {"Content-Type":"application/json"},
-      body: JSON.stringify({
-        password: document.getElementById("password").value
-      })
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      showMessage("loginMessage", "Incorrect password!");
-      return;
-    }
+    const data = await request(
+      "/api/admin/login",
+      "POST",
+      {password: document.getElementById("password").value}
+    );
 
     token = data.token;
-
     loginSection.classList.add("hidden");
     dashboard.classList.remove("hidden");
-
     loadData();
-
-  } catch {
-    showMessage("loginMessage", "Connection error. Try again.");
+  } catch (error) {
+    showMessage("loginMessage", error.message);
   }
 };
 
+// OWNER LOGIN
+document.getElementById("ownerLoginBtn").onclick = async () => {
+  showMessage("ownerMessage", "");
+
+  try {
+    const data = await request(
+      "/api/admin/owner-login",
+      "POST",
+      {password: document.getElementById("ownerPassword").value}
+    );
+
+    ownerToken = data.token;
+
+    document.getElementById("ownerTools").classList.remove("hidden");
+    document.getElementById("assignRankBtn").disabled = false;
+
+    showMessage("ownerMessage", "Owner tools unlocked.", true);
+    showMessage("rankMessage", "You can now assign staff ranks.", true);
+  } catch (error) {
+    showMessage("ownerMessage", error.message);
+  }
+};
+
+// LOAD DASHBOARD
 async function loadData() {
   try {
-    const response = await fetch("/api/admin/stats", {
-      headers: {Authorization: token}
-    });
+    const data = await request("/api/admin/stats");
 
-    if (response.status === 401) {
+    document.getElementById("online").textContent = data.online;
+    document.getElementById("roomCount").textContent = data.rooms.length;
+
+    const usersBox = document.getElementById("onlineUsers");
+    usersBox.replaceChildren();
+
+    if (!data.onlineUsers.length) {
+      usersBox.textContent = "No users online.";
+    } else {
+      data.onlineUsers.forEach(user => {
+        const item = document.createElement("div");
+        item.className = "user-row";
+
+        const info = document.createElement("div");
+        info.className = "user-info";
+
+        const name = document.createElement("strong");
+        name.textContent = user.username;
+
+        const rank = document.createElement("span");
+        rank.className = "rank-tag";
+        rank.textContent = user.rank;
+
+        const details = document.createElement("small");
+        details.textContent = "Room: " + user.room;
+
+        info.append(name, rank, details);
+
+        const kick = document.createElement("button");
+        kick.textContent = "KICK";
+        kick.style.background = "#a52a43";
+        kick.disabled = user.username.toLowerCase() === "axeone";
+
+        kick.onclick = async () => {
+          if (!confirm("Kick " + user.username + "?")) return;
+
+          try {
+            await request("/api/admin/disconnect", "POST", {
+              socketId: user.socketId
+            });
+            loadData();
+          } catch (error) {
+            alert(error.message);
+          }
+        };
+
+        item.append(info, kick);
+        usersBox.appendChild(item);
+      });
+    }
+
+    const roomsBox = document.getElementById("rooms");
+    roomsBox.replaceChildren();
+
+    if (!data.rooms.length) {
+      roomsBox.textContent = "No active rooms.";
+    } else {
+      data.rooms.forEach(room => {
+        const item = document.createElement("div");
+        item.className = "room";
+        item.textContent = room.name + " — " + room.users + " users";
+        roomsBox.appendChild(item);
+      });
+    }
+  } catch (error) {
+    if (error.message.includes("Unauthorized")) {
       logout();
       return;
     }
 
-    const data = await response.json();
-
-    document.getElementById("online").textContent = data.online;
-    document.getElementById("roomCount").textContent =
-      data.rooms.length;
-
-    const rooms = document.getElementById("rooms");
-    rooms.innerHTML = "";
-
-    if (!data.rooms.length) {
-      rooms.textContent = "No active rooms.";
-      return;
-    }
-
-    data.rooms.forEach(room => {
-      const item = document.createElement("div");
-      item.className = "room";
-      item.textContent =
-        room.name + " — " + room.users + " users";
-      rooms.appendChild(item);
-    });
-
-  } catch {
-    document.getElementById("rooms").textContent =
-      "Could not load data.";
+    document.getElementById("rooms").textContent = error.message;
   }
 }
 
+// SET OWNER
 document.getElementById("setOwnerBtn").onclick = async () => {
   const userId = localStorage.getItem("mythoria_user_id");
 
   if (!userId) {
     showMessage(
-      "ownerMessage",
-      "Open the main website first using this browser.",
-      false
+      "setOwnerMessage",
+      "Open the main website first using this browser."
     );
     return;
   }
@@ -335,21 +356,17 @@ document.getElementById("setOwnerBtn").onclick = async () => {
   button.disabled = true;
 
   try {
-    await adminRequest("/api/admin/set-owner", {userId});
-
-    showMessage(
-      "ownerMessage",
-      "AxeOne has been assigned to this browser account!",
-      true
-    );
-
+    await request("/api/admin/set-owner", "POST", {userId}, true);
+    showMessage("setOwnerMessage", "AxeOne account registered!", true);
+    loadData();
   } catch (error) {
-    showMessage("ownerMessage", error.message);
+    showMessage("setOwnerMessage", error.message);
   } finally {
     button.disabled = false;
   }
 };
 
+// CHANGE USERNAME
 document.getElementById("changeUsernameBtn").onclick = async () => {
   const userId = document.getElementById("targetUserId").value.trim();
   const username = document.getElementById("newUsername").value.trim();
@@ -360,24 +377,59 @@ document.getElementById("changeUsernameBtn").onclick = async () => {
   }
 
   try {
-    await adminRequest("/api/admin/set-username", {
+    await request("/api/admin/set-username", "POST", {
       userId,
       username
     });
 
     showMessage("adminMessage", "Username updated successfully.", true);
     document.getElementById("newUsername").value = "";
-
+    loadData();
   } catch (error) {
     showMessage("adminMessage", error.message);
   }
 };
 
+// ASSIGN RANK
+document.getElementById("assignRankBtn").onclick = async () => {
+  const username = document.getElementById("rankUsername").value.trim();
+  const rank = document.getElementById("rankSelect").value;
+
+  if (!username) {
+    showMessage("rankMessage", "Enter a username.");
+    return;
+  }
+
+  try {
+    await request("/api/admin/rank", "POST", {
+      username,
+      rank
+    }, true);
+
+    showMessage(
+      "rankMessage",
+      username + " is now " + rank + ".",
+      true
+    );
+
+    loadData();
+  } catch (error) {
+    showMessage("rankMessage", error.message);
+  }
+};
+
+// LOGOUT
 function logout() {
   token = null;
+  ownerToken = null;
+
   dashboard.classList.add("hidden");
   loginSection.classList.remove("hidden");
+
   document.getElementById("password").value = "";
+  document.getElementById("ownerPassword").value = "";
+  document.getElementById("ownerTools").classList.add("hidden");
+  document.getElementById("assignRankBtn").disabled = true;
 }
 
 document.getElementById("refreshBtn").onclick = loadData;
@@ -388,7 +440,12 @@ document.getElementById("password").addEventListener("keydown", event => {
     document.getElementById("loginBtn").click();
   }
 });
-</script>
 
+document.getElementById("ownerPassword").addEventListener("keydown", event => {
+  if (event.key === "Enter") {
+    document.getElementById("ownerLoginBtn").click();
+  }
+});
+</script>
 </body>
 </html>
