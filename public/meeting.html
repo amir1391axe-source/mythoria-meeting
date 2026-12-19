@@ -16,29 +16,6 @@ body{
   color:#dcecff;
   font-family:Arial,sans-serif;
   min-height:100vh;
-  isolation:isolate;
-}
-
-/* BLURRED BACKGROUND */
-body::before{
-  content:"";
-  position:fixed;
-  inset:-30px;
-  z-index:-2;
-  background:url("/IMG_20261217_191115_915.jpg")
-    center center/cover no-repeat;
-  filter:blur(18px);
-  opacity:.35;
-  transform:scale(1.05);
-}
-
-body::after{
-  content:"";
-  position:fixed;
-  inset:0;
-  z-index:-1;
-  background:rgba(3,8,19,.82);
-  pointer-events:none;
 }
 
 button,input{font:inherit}
@@ -49,23 +26,8 @@ button,input{font:inherit}
   display:flex;
   align-items:center;
   justify-content:space-between;
-  border-bottom:1px solid #168cff44;
-  background:rgba(7,15,29,.85);
-  backdrop-filter:blur(15px);
-}
-
-.brand{
-  display:flex;
-  align-items:center;
-  gap:11px;
-}
-
-.brand img{
-  width:45px;
-  height:45px;
-  object-fit:contain;
-  border-radius:10px;
-  filter:drop-shadow(0 0 9px #168cff88);
+  border-bottom:1px solid #168cff33;
+  background:#0a1322;
 }
 
 .logo{
@@ -104,6 +66,7 @@ button,input{font:inherit}
 
 .meeting-top h2{
   margin:0;
+  color:#dcecff;
   font-size:20px;
 }
 
@@ -123,10 +86,8 @@ button,input{font:inherit}
   position:relative;
   overflow:hidden;
   border-radius:17px;
-  border:1px solid #168cff66;
-  background:rgba(12,27,48,.85);
-  backdrop-filter:blur(12px);
-  box-shadow:0 8px 30px #0005;
+  border:1px solid #168cff55;
+  background:#101e32;
 }
 
 .video-card video{
@@ -181,8 +142,7 @@ button,input{font:inherit}
   padding:17px;
   border:1px solid #168cff44;
   border-radius:20px;
-  background:rgba(11,23,41,.88);
-  backdrop-filter:blur(15px);
+  background:#0b1729;
 }
 
 .control{
@@ -199,15 +159,13 @@ button,input{font:inherit}
   justify-content:center;
   gap:3px;
   font-size:11px;
-  transition:.2s;
 }
 
-.control .symbol{font-size:20px}
-
-.control:hover{
-  background:#164474;
-  transform:translateY(-2px);
+.control .symbol{
+  font-size:20px;
 }
+
+.control:hover{background:#164474}
 
 .control.off{
   background:#472034;
@@ -220,13 +178,11 @@ button,input{font:inherit}
 }
 
 .sidebar{
-  background:rgba(11,23,41,.90);
-  border:1px solid #168cff55;
+  background:#0b1729;
+  border:1px solid #168cff44;
   border-radius:17px;
   padding:18px;
   min-width:0;
-  backdrop-filter:blur(18px);
-  box-shadow:0 8px 30px #0005;
 }
 
 .sidebar h3{
@@ -244,8 +200,8 @@ button,input{font:inherit}
 }
 
 .chat-item{
-  background:rgba(18,36,60,.9);
-  border:1px solid #168cff33;
+  background:#12243c;
+  border:1px solid #168cff22;
   border-radius:10px;
   padding:10px;
   overflow-wrap:anywhere;
@@ -288,10 +244,6 @@ button,input{font:inherit}
   outline:none;
 }
 
-.chat-form input:focus{
-  border-color:#00cfff;
-}
-
 .chat-form button{
   background:#0879ff;
   color:white;
@@ -320,8 +272,7 @@ button,input{font:inherit}
 
 @media(max-width:480px){
   .header{padding:0 14px}
-  .logo{font-size:14px}
-  .brand img{width:37px;height:37px}
+  .logo{font-size:15px}
   .room-info{font-size:10px}
   .video-grid{grid-template-columns:1fr}
   .controls{gap:10px;padding:12px}
@@ -333,22 +284,11 @@ button,input{font:inherit}
 <body>
 
 <header class="header">
-
-  <div class="brand">
-    <img
-      src="/IMG_20261217_191115_915.jpg"
-      alt="Mythoria Logo"
-    >
-
-    <div class="logo">
-      MYTHORIA<span> MEETING</span>
-    </div>
-  </div>
+  <div class="logo">MYTHORIA<span> MEETING</span></div>
 
   <div class="room-info">
     ROOM: <strong id="roomLabel">---</strong>
   </div>
-
 </header>
 
 <div class="layout">
@@ -357,7 +297,6 @@ button,input{font:inherit}
 
     <div class="meeting-top">
       <h2>Live Meeting</h2>
-
       <span class="participant-count" id="participantCount">
         1 PARTICIPANT
       </span>
@@ -366,7 +305,6 @@ button,input{font:inherit}
     <section class="video-grid" id="videoGrid">
 
       <div class="video-card" id="localCard">
-
         <video id="localVideo" autoplay muted playsinline></video>
 
         <div class="video-placeholder" id="localPlaceholder">
@@ -375,7 +313,6 @@ button,input{font:inherit}
         </div>
 
         <div class="video-name" id="myName">Loading...</div>
-
       </div>
 
     </section>
@@ -410,7 +347,6 @@ button,input{font:inherit}
     <div class="chat-messages" id="chatMessages"></div>
 
     <form class="chat-form" id="chatForm">
-
       <input
         id="chatInput"
         type="text"
@@ -420,7 +356,6 @@ button,input{font:inherit}
       >
 
       <button type="submit">SEND</button>
-
     </form>
 
   </aside>
@@ -572,6 +507,18 @@ function createPeer(peerId, peerUsername, initiator) {
       connection.addTrack(track, localStream);
     });
   }
+
+  connection.ontrack = event => {
+    event.streams[0].getTracks().forEach(track => {
+      peer.stream.addTrack(track);
+    });
+
+    const video = peer.card?.querySelector("video");
+
+    if (video) {
+      video.srcObject = peer.stream;
+    }
+  };
 
   connection.onicecandidate = event => {
     if (event.candidate) {
@@ -757,6 +704,7 @@ socket.on("peer-ice", async data => {
 // CHAT
 socket.on("chat-history", history => {
   chatMessages.innerHTML = "";
+
   history.forEach(addChatMessage);
 });
 
@@ -764,7 +712,7 @@ socket.on("chat-message", item => {
   addChatMessage(item);
 });
 
-// UPDATE USERNAME
+// UPDATE USERNAME IN ACTIVE MEETING
 socket.on("username-updated", data => {
   if (data.socketId === socket.id) {
     myName.textContent = data.username;
@@ -780,7 +728,6 @@ socket.on("username-updated", data => {
   }
 });
 
-// SEND CHAT MESSAGE
 chatForm.addEventListener("submit", event => {
   event.preventDefault();
 
@@ -824,7 +771,7 @@ cameraBtn.addEventListener("click", () => {
     cameraEnabled ? "none" : "flex";
 });
 
-// LEAVE MEETING
+// LEAVE
 function leaveMeeting() {
   if (leaving) return;
 
