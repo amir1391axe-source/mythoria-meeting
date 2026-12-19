@@ -12,12 +12,15 @@ const io = new Server(server);
 
 const PORT = process.env.PORT || 3000;
 
-const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "Mythoria_Admin#2026";
-const OWNER_PASSWORD = process.env.OWNER_PASSWORD;
+// PASSWORDS
+const ADMIN_PASSWORD = "Mythoria_Admin#2026";
+const OWNER_PASSWORD = "AxeOne_Owner_2026";
 
-const USERNAME_FILE = path.join(__dirname, "usernames.json");
+// USERNAME SETTINGS
 const CHANGE_COOLDOWN = 50 * 24 * 60 * 60 * 1000;
+const USERNAME_FILE = path.join(__dirname, "usernames.json");
 
+// RANKS
 const RANKS = [
   "Owner",
   "Director",
@@ -28,9 +31,9 @@ const RANKS = [
   "Helper"
 ];
 
+// DATA
 const sessions = new Set();
 const ownerSessions = new Set();
-
 const users = new Map();
 const ranks = new Map();
 const bannedUsers = new Set();
@@ -39,6 +42,7 @@ const lastMessageTime = new Map();
 
 let profiles = {};
 
+// LOAD AND SAVE PROFILES
 function loadProfiles() {
   try {
     if (fs.existsSync(USERNAME_FILE)) {
@@ -56,6 +60,7 @@ function saveProfiles() {
 
 loadProfiles();
 
+// EXPRESS
 app.use(express.json({ limit: "20kb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
@@ -67,6 +72,7 @@ app.get("/admin", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "admin.html"));
 });
 
+// VALIDATION
 function validUserId(id) {
   return typeof id === "string" &&
     /^[a-zA-Z0-9_-]{20,80}$/.test(id);
@@ -89,6 +95,11 @@ function rankFor(username) {
   return ranks.get(username.toLowerCase()) || "Helper";
 }
 
+function makeToken() {
+  return crypto.randomBytes(32).toString("hex");
+}
+
+// AUTHENTICATION
 function isAdmin(req, res, next) {
   const token = req.headers.authorization;
 
@@ -103,16 +114,10 @@ function isOwner(req, res, next) {
   const token = req.headers["x-owner-token"];
 
   if (!token || !ownerSessions.has(token)) {
-    return res.status(403).json({
-      error: "Owner authentication required."
-    });
+    return res.status(403).json({ error: "Owner authentication required." });
   }
 
   next();
-}
-
-function makeToken() {
-  return crypto.randomBytes(32).toString("hex");
 }
 
 // ADMIN LOGIN
@@ -131,12 +136,6 @@ app.post("/api/admin/login", (req, res) => {
 
 // OWNER LOGIN
 app.post("/api/admin/owner-login", (req, res) => {
-  if (!OWNER_PASSWORD) {
-    return res.status(503).json({
-      error: "Set OWNER_PASSWORD in Render Environment Variables first."
-    });
-  }
-
   const { password } = req.body;
 
   if (password !== OWNER_PASSWORD) {
@@ -203,8 +202,10 @@ app.post("/api/username/change", (req, res) => {
     return res.status(404).json({ error: "Create a username first." });
   }
 
-  if (profile.username.toLowerCase() === "axeone" ||
-      username.toLowerCase() === "axeone") {
+  if (
+    profile.username.toLowerCase() === "axeone" ||
+    username.toLowerCase() === "axeone"
+  ) {
     return res.status(403).json({
       error: "AxeOne is reserved for the Owner."
     });
@@ -222,6 +223,7 @@ app.post("/api/username/change", (req, res) => {
 
     if (remaining > 0) {
       const days = Math.ceil(remaining / 86400000);
+
       return res.status(429).json({
         error: `You can change your username in ${days} days.`,
         daysRemaining: days
@@ -241,6 +243,7 @@ app.post("/api/username/change", (req, res) => {
   }
 
   const oldRank = ranks.get(oldUsername.toLowerCase());
+
   if (oldRank) {
     ranks.delete(oldUsername.toLowerCase());
     ranks.set(username.toLowerCase(), oldRank);
@@ -249,6 +252,7 @@ app.post("/api/username/change", (req, res) => {
   for (const [socketId, user] of users) {
     if (user.userId === userId) {
       user.username = username;
+
       io.to(user.room).emit("username-updated", {
         socketId,
         username
@@ -285,7 +289,7 @@ app.get("/api/username/:userId", (req, res) => {
   });
 });
 
-// SET OWNER ACCOUNT - OWNER PASSWORD REQUIRED
+// SET OWNER ACCOUNT
 app.post("/api/admin/set-owner", isAdmin, isOwner, (req, res) => {
   const { userId } = req.body;
 
@@ -389,6 +393,7 @@ app.post("/api/admin/set-username", isAdmin, (req, res) => {
   }
 
   const oldRank = ranks.get(oldUsername.toLowerCase());
+
   if (oldRank) {
     ranks.delete(oldUsername.toLowerCase());
     ranks.set(username.toLowerCase(), oldRank);
@@ -437,17 +442,6 @@ app.get("/api/admin/stats", isAdmin, (req, res) => {
     onlineUsers,
     rooms
   });
-});
-
-// GET RANK LIST
-app.get("/api/admin/ranks", isAdmin, (req, res) => {
-  const result = [];
-
-  for (const [username, rank] of ranks) {
-    result.push({ username, rank });
-  }
-
-  res.json({ ranks: result, availableRanks: RANKS });
 });
 
 // CHANGE RANK - OWNER ONLY
@@ -571,17 +565,6 @@ io.on("connection", (socket) => {
       return;
     }
 
-    if (username.toLowerCase() === "axeone") {
-      const ownerProfile = Object.values(profiles).some(
-        profile => profile.username.toLowerCase() === "axeone"
-      );
-
-      if (!ownerProfile) {
-        socket.emit("join-error", "Owner account is not registered.");
-        return;
-      }
-    }
-
     const existingPeers = [];
 
     for (const [socketId, user] of users) {
@@ -615,6 +598,7 @@ io.on("connection", (socket) => {
     console.log(username, "joined room:", roomId);
   });
 
+  // CHAT MESSAGE
   socket.on("chat-message", (message) => {
     const user = users.get(socket.id);
 
@@ -648,6 +632,7 @@ io.on("connection", (socket) => {
     io.to(user.room).emit("chat-message", chatItem);
   });
 
+  // CHAT HISTORY
   socket.on("get-chat-history", () => {
     const user = users.get(socket.id);
     if (!user) return;
@@ -655,6 +640,7 @@ io.on("connection", (socket) => {
     socket.emit("chat-history", roomMessages.get(user.room) || []);
   });
 
+  // WEBRTC OFFER
   socket.on("peer-offer", ({ target, offer } = {}) => {
     const user = users.get(socket.id);
     if (!user || !users.has(target)) return;
@@ -663,6 +649,7 @@ io.on("connection", (socket) => {
     io.to(target).emit("peer-offer", { from: socket.id, offer });
   });
 
+  // WEBRTC ANSWER
   socket.on("peer-answer", ({ target, answer } = {}) => {
     const user = users.get(socket.id);
     if (!user || !users.has(target)) return;
@@ -671,6 +658,7 @@ io.on("connection", (socket) => {
     io.to(target).emit("peer-answer", { from: socket.id, answer });
   });
 
+  // WEBRTC ICE
   socket.on("peer-ice", ({ target, candidate } = {}) => {
     const user = users.get(socket.id);
     if (!user || !users.has(target)) return;
@@ -679,6 +667,7 @@ io.on("connection", (socket) => {
     io.to(target).emit("peer-ice", { from: socket.id, candidate });
   });
 
+  // LEAVE ROOM
   socket.on("leave-room", () => {
     const user = users.get(socket.id);
     if (!user) return;
@@ -688,6 +677,7 @@ io.on("connection", (socket) => {
     users.delete(socket.id);
   });
 
+  // DISCONNECT
   socket.on("disconnect", () => {
     const user = users.get(socket.id);
 
@@ -701,6 +691,7 @@ io.on("connection", (socket) => {
   });
 });
 
+// START SERVER
 server.listen(PORT, "0.0.0.0", () => {
   console.log(`MYTHORIA MEETING running on port ${PORT}`);
 });
